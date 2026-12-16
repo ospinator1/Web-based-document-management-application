@@ -1,6 +1,8 @@
 from django.urls import path
-from .views import KeycloakProfileView
+
+from .views import ProfileView
+
 
 urlpatterns = [
-    path('profile/', KeycloakProfileView.as_view(), name='kc_profile'),
+    path('profile/', ProfileView.as_view(), name='kc_profile'),
 ]

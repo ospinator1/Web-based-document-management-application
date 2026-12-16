@@ -7,7 +7,8 @@ from users.models import User, UserGroup
 class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
-        json_path = os.path.join(settings.BASE_DIR, '..', 'keycloak', 'realm-export.json')
+        # ИСПРАВЛЕНО: убрали '..', так как папка keycloak теперь внутри /app
+        json_path = os.path.join(settings.BASE_DIR, 'keycloak', 'realm-export.json')
 
         if not os.path.exists(json_path):
             self.stdout.write(self.style.ERROR(f'Файл не найден: {json_path}'))

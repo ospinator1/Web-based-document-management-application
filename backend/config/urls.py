@@ -5,8 +5,11 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/auth/keycloak/', include('keycloak_auth.urls')),
-    path('api/users/', include('users.urls')),  
+    path('api/', include('users.urls')),
+    path('api/', include('documents.urls')),
+    path('api/', include('notifications.urls')),
+    path('api/analytics/', include('analytics.urls')),
+     path('api/auth/keycloak/', include('keycloak_auth.urls')),
 ]
 
 if settings.DEBUG:

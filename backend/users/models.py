@@ -1,74 +1,89 @@
-from django.contrib.auth.models import AbstractUser, Group, Permission
+from django.contrib.auth.models import AbstractUser
 from django.db import models
-from django.utils.translation import gettext as _
-from core.models import TimeStampedModel
 
 
-class UserGroup(TimeStampedModel):
-    name = models.CharField(max_length=100, unique=True, verbose_name="Название отдела")
-    description = models.TextField(blank=True, verbose_name="Описание")
+class RoleEnum(models.TextChoices):
+    DIRECTOR = 'DIRECTOR', 'Директор'
+    DEPARTMENT_HEAD = 'DEPARTMENT_HEAD', 'Руководитель отдела'
+    USER = 'USER', 'Сотрудник'
+    AUDITOR = 'AUDITOR', 'Аудитор'
+
+
+class UserGroup(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    head = models.ForeignKey(
+        'User',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='head_of_departments',
+    )
 
     class Meta:
-        verbose_name = "Отдел"
-        verbose_name_plural = "Отделы"
+        verbose_name = 'Отдел'
+        verbose_name_plural = 'Отделы'
 
     def __str__(self):
         return self.name
 
+    def get_members(self):
+        return User.objects.filter(department=self)
 
-class User(AbstractUser, TimeStampedModel):
-    ROLE_CHOICES = [
-        ('ADMIN', 'Администратор'),
-        ('DIRECTOR', 'Директор'),
-        ('DEPARTMENT_HEAD', 'Руководитель отдела'),
-        ('USER', 'Сотрудник'),
-    ]
 
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='USER', verbose_name="Роль")
-    
+class User(AbstractUser):
+    role = models.CharField(
+        max_length=20,
+        choices=RoleEnum.choices,
+        default=RoleEnum.USER,
+    )
     department = models.ForeignKey(
-        UserGroup, 
-        on_delete=models.SET_NULL, 
-        null=True, 
-        blank=True, 
-        related_name='employees',
-        verbose_name="Отдел"
-    )
-    
-    position = models.CharField(max_length=100, blank=True, verbose_name="Должность")
-    
-    # Переопределенные поля для избежания конфликтов с auth.User
-    auth_groups = models.ManyToManyField(
-        Group,
-        related_name='custom_user_set',
+        UserGroup,
+        on_delete=models.SET_NULL,
+        null=True,
         blank=True,
-        verbose_name='Группы Django'
+        related_name='members',
     )
-    auth_user_permissions = models.ManyToManyField(
-        Permission,
-        related_name='custom_user_set',
-        blank=True,
-        verbose_name='Права Django'
-    )
+    position = models.CharField(max_length=150, blank=True)
+    is_blocked = models.BooleanField(default=False)
+    block_reason = models.TextField(blank=True, default='')
+
+    _PERMISSIONS = {
+        RoleEnum.DIRECTOR: {
+            'view_all_documents',
+            'view_department_documents',
+            'view_own_documents',
+            'create_document',
+        },
+        RoleEnum.DEPARTMENT_HEAD: {
+            'view_department_documents',
+            'view_own_documents',
+            'create_document',
+        },
+        RoleEnum.USER: {
+            'view_own_documents',
+        },
+        RoleEnum.AUDITOR: {
+            'view_audit_log',
+        },
+    }
 
     class Meta:
-        verbose_name = "Пользователь"
-        verbose_name_plural = "Пользователи"
+        verbose_name = 'Пользователь'
+        verbose_name_plural = 'Пользователи'
 
     def __str__(self):
-        return f"{self.username} ({self.get_role_display()})"
+        return self.username
 
-    def is_admin(self):
-        return self.role == 'ADMIN' or self.is_staff
+    def get_full_name(self) -> str:
+        full_name = f"{self.first_name} {self.last_name}".strip()
+        return full_name if full_name else self.username
 
-    def is_director(self):
-        return self.role == 'DIRECTOR'
+    def has_permission(self, perm: str) -> bool:
+        return perm in self._PERMISSIONS.get(self.role, set())
 
-    def is_department_head(self):
-        return self.role == 'DEPARTMENT_HEAD'
-
-    def save(self, *args, **kwargs):
-        if self.role == 'ADMIN':
-            self.is_staff = True
-            self.is_superuser = True
-        super().save(*args, **kwargs)
+    def is_head_of(self, department) -> bool:
+        if self.role != RoleEnum.DEPARTMENT_HEAD:
+            return False
+        if department is None or self.department_id is None:
+            return False
+        return self.department_id == getattr(department, 'id', department)

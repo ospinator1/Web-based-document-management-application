@@ -1,0 +1,15 @@
+node_modules
+dist
+build
+.git
+.gitignore
+.env
+.env.local
+.env.production
+*.md
+.vscode
+.idea
+coverage
+.nyc_output
+Dockerfile
+docker-compose*.yml

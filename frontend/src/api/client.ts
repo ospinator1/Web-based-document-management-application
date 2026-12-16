@@ -1,44 +1,38 @@
 import axios from 'axios';
-import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import keycloak from '../keycloak';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 export const api = axios.create({
-  baseURL: API_BASE,
-  headers: { 'Content-Type': 'application/json' },
+  baseURL: API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
-api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  if (keycloak.token) {
-    config.headers.Authorization = `Bearer ${keycloak.token}`;
-  }
-  return config;
-});
+// Интерсептор: добавляет токен ко всем запросам
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+      console.log('Token attached:', token.substring(0, 20) + '...');
+    } else {
+      console.warn('No token in localStorage');
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
+// Интерсептор: обработка 401 (истек токен)
 api.interceptors.response.use(
-  (response: AxiosResponse) => response,
-  async (error: AxiosError) => {
-    const original = error.config as
-      | (InternalAxiosRequestConfig & { _retry?: boolean })
-      | undefined;
-
-    if (!original || error.response?.status !== 401 || original._retry) {
-      return Promise.reject(error);
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      console.error('Token expired, redirecting to login...');
+      localStorage.removeItem('access_token');
+      window.location.href = 'http://localhost:8090/realms/ispm/protocol/openid-connect/auth?client_id=ispm-frontend&redirect_uri=' + encodeURIComponent(window.location.origin + '/dashboard') + '&response_type=code&scope=openid';
     }
-
-    original._retry = true;
-
-    try {
-      const refreshed = await keycloak.updateToken(30);
-      if (refreshed && keycloak.token) {
-        original.headers.Authorization = `Bearer ${keycloak.token}`;
-        return api(original);
-      }
-    } catch {
-      keycloak.login();
-    }
-
     return Promise.reject(error);
   }
 );

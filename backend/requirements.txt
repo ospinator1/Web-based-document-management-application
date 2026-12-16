@@ -1,9 +1,28 @@
+# Core Framework
 Django==4.2.16
 djangorestframework==3.15.2
-psycopg2-binary==2.9.9
-pymongo==4.8.0
 django-cors-headers==4.4.0
-PyJWT[crypto]==2.8.0
-requests==2.32.3
-reportlab==4.2.2
-openpyxl==3.1.5
+
+# Database & Auth Drivers
+psycopg2-binary==2.9.9          # PostgreSQL driver
+pymongo==4.8.0                  # MongoDB driver for GridFS
+PyJWT[crypto]==2.8.0            # JWT decoding with RSA support
+
+# External Services
+requests==2.32.3                # HTTP client for Keycloak JWKS fetching
+celery>=5.3.0                   # Async task queue
+redis>=5.0.0                    # Broker for Celery
+django-celery-beat>=2.5.0       # Periodic tasks scheduler for Django/Celery
+
+# File Processing (Optional, based on your previous code)
+reportlab==4.2.2                # PDF generation
+openpyxl==3.1.5                 # Excel manipulation
+
+# Testing Dependencies (Crucial for your pytest suite)
+pytest                          # Test runner
+pytest-django                   # Django plugin for pytest
+factory-boy                     # Data factories for tests
+faker                           # Fake data generation (names, emails, etc.)
+responses                       # Mocking HTTP requests in tests
+pytest-cov                      # Coverage reporting (optional but recommended)
+pytest-mock>=3.12
