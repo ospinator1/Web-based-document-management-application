@@ -30,10 +30,6 @@ class KeycloakAuthentication(authentication.BaseAuthentication):
     """
     Аутентификация через Keycloak с жесткой привязкой ролей и отделов
     исключительно по username пользователя.
-    
-    ВАЖНО: НЕ перезаписывает first_name и last_name из Keycloak,
-    чтобы избежать проблемы с кодировкой (кракозябры).
-    Имена берутся из БД (куда их записал seed_data.py в правильной кодировке UTF-8).
     """
 
     def authenticate(self, request):
@@ -109,10 +105,6 @@ class KeycloakAuthentication(authentication.BaseAuthentication):
     def _sync_user(self, payload: dict):
         """
         Синхронизирует пользователя из Keycloak в БД.
-        
-        ВАЖНО: НЕ перезаписывает first_name и last_name из Keycloak,
-        чтобы избежать проблемы с кодировкой (кракозябры).
-        Имена берутся из БД (куда их записал seed_data.py в правильной кодировке UTF-8).
         """
         username = payload.get('preferred_username')
         if not username:
@@ -132,9 +124,6 @@ class KeycloakAuthentication(authentication.BaseAuthentication):
         if role != RoleEnum.DIRECTOR:
             department = self._get_department_by_username(username)
 
-        # Создаем или получаем пользователя
-        # ВАЖНО: first_name и last_name НЕ передаются в defaults,
-        # чтобы не затирать уже существующие правильные значения из seed_data.py
         user, created = User.objects.get_or_create(
             username=username,
             defaults={
@@ -144,11 +133,10 @@ class KeycloakAuthentication(authentication.BaseAuthentication):
                 'is_active': True,
             },
         )
-
-        # ПРИНУДИТЕЛЬНАЯ СИНХРОНИЗАЦИЯ
+        
         changed = False
 
-        # Обновляем ТОЛЬКО email (не трогаем first_name и last_name!)
+
         if email and user.email != email:
             user.email = email
             changed = True

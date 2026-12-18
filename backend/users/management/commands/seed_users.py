@@ -7,7 +7,6 @@ from users.models import User, UserGroup
 class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
-        # ИСПРАВЛЕНО: убрали '..', так как папка keycloak теперь внутри /app
         json_path = os.path.join(settings.BASE_DIR, 'keycloak', 'realm-export.json')
 
         if not os.path.exists(json_path):

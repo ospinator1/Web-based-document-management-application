@@ -1,11 +1,9 @@
 import React from 'react';
 
-// Тип пропсов: наследуем от стандартных SVG props, добавляя наш кастомный size
 type IconProps = React.SVGProps<SVGSVGElement> & {
   size?: number;
 };
 
-// Базовые атрибуты для всех иконок (единый стиль stroke)
 const baseSvgProps = {
   viewBox: "0 0 24 24",
   fill: "none",
@@ -15,9 +13,7 @@ const baseSvgProps = {
   strokeLinejoin: "round" as const,
 };
 
-// ============================================================================
-// NAVIGATION & UI ICONS
-// ============================================================================
+// Навигация и интерфейс
 
 export const ArrowLeftIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -39,18 +35,6 @@ export const FilterIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-export const ChevronRightIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
-  <svg width={size} height={size} {...baseSvgProps} {...props}>
-    <polyline points="9 18 15 12 9 6" />
-  </svg>
-);
-
-export const ChevronDownIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
-  <svg width={size} height={size} {...baseSvgProps} {...props}>
-    <polyline points="6 9 12 15 18 9" />
-  </svg>
-);
-
 export const PlusIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
     <line x1="12" y1="5" x2="12" y2="19" />
@@ -58,9 +42,7 @@ export const PlusIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-// ============================================================================
-// DOCUMENT & FILE ICONS
-// ============================================================================
+// Документы и файлы
 
 export const DocumentIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -121,9 +103,7 @@ export const EyeIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-// ============================================================================
-// USER & GROUP ICONS
-// ============================================================================
+// Пользователи и отделы
 
 export const UserIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -149,9 +129,7 @@ export const BuildingIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-// ============================================================================
-// NOTIFICATION & STATUS ICONS
-// ============================================================================
+// Уведомления и статусы
 
 export const BellIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -196,17 +174,7 @@ export const ClockIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-export const GlobeIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
-  <svg width={size} height={size} {...baseSvgProps} {...props}>
-    <circle cx="12" cy="12" r="10" />
-    <line x1="2" y1="12" x2="22" y2="12" />
-    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-  </svg>
-);
-
-// ============================================================================
-// CHART & ANALYTICS ICONS
-// ============================================================================
+// Аналитика и графики
 
 export const ChartBarIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -223,9 +191,7 @@ export const TrendingUpIcon: React.FC<IconProps> = ({ size = 16, ...props }) => 
   </svg>
 );
 
-// ============================================================================
-// COMMUNICATION ICONS
-// ============================================================================
+// Связь и коммуникация
 
 export const MailIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -234,17 +200,7 @@ export const MailIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-export const HistoryIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
-  <svg width={size} height={size} {...baseSvgProps} {...props}>
-    <path d="M3 3v5h5" />
-    <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
-    <path d="M12 7v5l4 2" />
-  </svg>
-);
-
-// ============================================================================
-// ARCHIVE & STORAGE ICONS
-// ============================================================================
+// Архив и хранилище
 
 export const ArchiveIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -254,9 +210,7 @@ export const ArchiveIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-// ============================================================================
-// PROFILE & SECURITY ICONS
-// ============================================================================
+// Профиль и безопасность
 
 export const CalendarIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -281,12 +235,12 @@ export const HashIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
     <line x1="16" y1="3" x2="14" y2="21" />
   </svg>
 );
+
 export const FolderIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
   </svg>
 );
-
 
 export const SendIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -294,17 +248,6 @@ export const SendIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
     <polygon points="22 2 15 22 11 13 2 9 22 2" />
   </svg>
 );
-export const InfoIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
-  <svg width={size} height={size} {...baseSvgProps} {...props}>
-    <circle cx="12" cy="12" r="10" />
-    <line x1="12" y1="16" x2="12" y2="12" />
-    <line x1="12" y1="8" x2="12.01" y2="8" />
-  </svg>
-);
-
-// ============================================================================
-// SECURITY ICONS
-// ============================================================================
 
 export const LockIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>
@@ -320,9 +263,7 @@ export const UnlockIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   </svg>
 );
 
-// ============================================================================
-// WORK & BUSINESS ICONS
-// ============================================================================
+// Работа и бизнес
 
 export const BriefcaseIcon: React.FC<IconProps> = ({ size = 16, ...props }) => (
   <svg width={size} height={size} {...baseSvgProps} {...props}>

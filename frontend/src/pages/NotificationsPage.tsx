@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
+import { notificationApi } from '../api/notifications';
 import { BellIcon, CheckIcon, ArrowLeftIcon, DocumentIcon, AlertCircleIcon } from '../components/icons';
 import '../App.css';
 
-interface Notification {
+// Локальный тип с строгим union для поля type
+interface PageNotification {
   id: number;
   message: string;
   is_read: boolean;
@@ -14,19 +16,19 @@ interface Notification {
 }
 
 export const NotificationsPage: React.FC = () => {
-  const [items, setItems] = useState<Notification[]>([]);
+  const [items, setItems] = useState<PageNotification[]>([]);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [loading, setLoading] = useState(true);
 
   const fetchNotifications = async () => {
     try {
-      const res = await api.get('/notifications/');
-      const data = Array.isArray(res.data) ? res.data : res.data?.results || [];
-      setItems(data.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
-    } catch (e) { 
-      console.error(e); 
-    } finally { 
-      setLoading(false); 
+      const res = await notificationApi.getAll();
+      const data = (res.data || []) as PageNotification[];
+      setItems(data.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -38,7 +40,7 @@ export const NotificationsPage: React.FC = () => {
   };
 
   const markAllRead = async () => {
-    await api.post('/notifications/mark_all_read/');
+    await notificationApi.markAllRead();
     setItems(prev => prev.map(n => ({ ...n, is_read: true })));
   };
 
@@ -59,7 +61,7 @@ export const NotificationsPage: React.FC = () => {
       <Link to="/dashboard" className="text-muted" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', textDecoration: 'none' }}>
         <ArrowLeftIcon size={16} /> На главную
       </Link>
-      
+
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>Уведомления</h2>
         {unreadCount > 0 && (
@@ -89,21 +91,21 @@ export const NotificationsPage: React.FC = () => {
           </div>
         ) : (
           filtered.map(n => (
-            <div 
-              key={n.id} 
+            <div
+              key={n.id}
               className={`notification-item ${!n.is_read ? 'unread' : ''}`}
-              style={{ 
-                padding: '1rem 1.5rem', 
-                borderBottom: '1px solid var(--border, #e5e7eb)', 
+              style={{
+                padding: '1rem 1.5rem',
+                borderBottom: '1px solid var(--border, #e5e7eb)',
                 cursor: n.link ? 'pointer' : 'default',
                 background: !n.is_read ? 'rgba(79, 70, 229, 0.03)' : 'transparent',
                 display: 'flex',
                 gap: '1rem',
                 alignItems: 'flex-start'
               }}
-              onClick={() => { 
-                if (!n.is_read) markRead(n.id); 
-                if (n.link) window.location.href = n.link; 
+              onClick={() => {
+                if (!n.is_read) markRead(n.id);
+                if (n.link) window.location.href = n.link;
               }}
             >
               <div style={{ marginTop: '2px' }}>

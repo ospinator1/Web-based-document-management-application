@@ -2,15 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { api } from '../api/client';
+import { notificationApi } from '../api/notifications';
 import {
   DocumentIcon, UsersIcon, BellIcon, CheckCircleIcon,
   ChartBarIcon, ArchiveIcon, ClockIcon, AlertCircleIcon, TrendingUpIcon
 } from '../components/icons';
 import '../App.css';
-
-// ============================================================================
-// ТИПЫ
-// ============================================================================
 
 interface DashboardStats {
   documents: {
@@ -54,10 +51,6 @@ interface RecentActivity {
   object_type: string;
   created_at: string;
 }
-
-// ============================================================================
-// СЛОВАРИ ПЕРЕВОДОВ (все на русском)
-// ============================================================================
 
 const STATUS_COLORS: Record<string, string> = {
   DRAFT: '#6b7280',
@@ -114,10 +107,6 @@ const OBJECT_TYPE_LABELS: Record<string, string> = {
   UserGroup: 'Отдел',
 };
 
-// ============================================================================
-// КОМПОНЕНТ
-// ============================================================================
-
 export const DashboardPage: React.FC = () => {
   const { user, logout } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -138,7 +127,7 @@ export const DashboardPage: React.FC = () => {
       const [docsRes, tasksRes, notifRes, activityRes] = await Promise.allSettled([
         api.get('/documents/?page_size=5'),
         api.get('/tasks/my_tasks/'),
-        api.get('/notifications/unread_count/'),
+        notificationApi.getUnreadCount(),
         user?.role === 'DIRECTOR' ? api.get('/audit-logs/?page_size=5') : Promise.resolve({ data: [] }),
       ]);
 
@@ -247,7 +236,6 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="container" style={{ maxWidth: '1400px', margin: '0 auto', padding: '2rem 1rem' }}>
-      {/* Шапка */}
       <header style={{
         display: 'flex',
         justifyContent: 'space-between',
@@ -296,7 +284,6 @@ export const DashboardPage: React.FC = () => {
         <div style={{ textAlign: 'center', padding: '3rem' }}>Загрузка...</div>
       ) : (
         <>
-          {/* Статистические карточки */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
@@ -326,9 +313,7 @@ export const DashboardPage: React.FC = () => {
               subtitle="непрочитанных"
               color="#f59e0b"
               link="/notifications"
-              badge={stats?.notifications.unread || 0}
             />
-            {/* ✅ ИСПРАВЛЕНО: явное сравнение вместо && с числом */}
             {stats && stats.tasks.overdue > 0 && (
               <StatCard
                 icon={<AlertCircleIcon size={32} />}
@@ -341,14 +326,12 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
 
-          {/* Основной контент: две колонки */}
           <div style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
             gap: '1.5rem',
             marginBottom: '2rem'
           }}>
-            {/* Последние документы */}
             <div className="card" style={{ padding: 0 }}>
               <div style={{
                 padding: '1rem 1.5rem',
@@ -406,7 +389,6 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Срочные задачи */}
             <div className="card" style={{ padding: 0 }}>
               <div style={{
                 padding: '1rem 1.5rem',
@@ -474,11 +456,9 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          {/* ===== БЫСТРЫЕ ДЕЙСТВИЯ (сгруппированы) ===== */}
           <div className="card" style={{ marginBottom: '2rem' }}>
             <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem' }}>Быстрые действия</h3>
 
-            {/* Основные действия — для всех ролей (3 в ряд) */}
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
@@ -508,7 +488,6 @@ export const DashboardPage: React.FC = () => {
               />
             </div>
 
-            {/* Для директора и руководителей отделов */}
             {canManageEmployees && (
               <>
                 <div style={{
@@ -548,7 +527,6 @@ export const DashboardPage: React.FC = () => {
               </>
             )}
 
-            {/* Только для директора */}
             {isDirector && (
               <>
                 <div style={{
@@ -588,7 +566,6 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
 
-          {/* Последняя активность (только для директора) */}
           {isDirector && recentActivity.length > 0 && (
             <div className="card" style={{ padding: 0 }}>
               <div style={{
@@ -658,10 +635,6 @@ export const DashboardPage: React.FC = () => {
   );
 };
 
-// ============================================================================
-// ВСПОМОГАТЕЛЬНЫЕ КОМПОНЕНТЫ
-// ============================================================================
-
 const StatCard: React.FC<{
   icon: React.ReactNode;
   title: string;
@@ -669,12 +642,10 @@ const StatCard: React.FC<{
   subtitle: string;
   color: string;
   link: string;
-  badge?: number;
-}> = ({ icon, title, value, subtitle, color, link, badge }) => (
+}> = ({ icon, title, value, subtitle, color, link }) => (
   <Link to={link} style={{ textDecoration: 'none', color: 'inherit' }}>
     <div className="card" style={{
       padding: '1.5rem',
-      position: 'relative',
       transition: 'transform 0.2s, box-shadow 0.2s',
       cursor: 'pointer',
     }}
@@ -686,26 +657,6 @@ const StatCard: React.FC<{
         e.currentTarget.style.transform = 'translateY(0)';
         e.currentTarget.style.boxShadow = 'none';
       }}>
-      {/* ✅ ИСПРАВЛЕНО: !!badge вместо badge, чтобы 0 не рендерился */}
-      {!!badge && badge > 0 && (
-        <span style={{
-          position: 'absolute',
-          top: '1rem',
-          right: '1rem',
-          background: '#ef4444',
-          color: 'white',
-          borderRadius: '50%',
-          width: '24px',
-          height: '24px',
-          fontSize: '0.75rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: 700,
-        }}>
-          {badge > 99 ? '99+' : badge}
-        </span>
-      )}
       <div style={{ color, marginBottom: '1rem' }}>
         {icon}
       </div>

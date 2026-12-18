@@ -7,13 +7,9 @@ import React, {
   useRef,
 } from 'react';
 import keycloak from '../keycloak';
+import type { DepartmentRef } from '../api/documents';
 
-export interface DepartmentRef {
-  id: number;
-  name: string;
-}
-
-export interface AuthUser {
+interface AuthUser {
   id?: number;
   username: string;
   email: string;
@@ -58,14 +54,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    // Сохраняем токен в localStorage для axios interceptor
     localStorage.setItem('access_token', keycloak.token);
     console.log('Token saved to localStorage');
 
     try {
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
-      
-      // Обновляем токен если истекает через 30 секунд
+
       try {
         await keycloak.updateToken(30);
         localStorage.setItem('access_token', keycloak.token);
@@ -76,9 +70,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       console.log('Fetching profile with token:', keycloak.token?.substring(0, 20) + '...');
-      
+
       const res = await fetch(`${apiUrl}/auth/keycloak/profile/`, {
-        headers: { 
+        headers: {
           Authorization: `Bearer ${keycloak.token}`,
           'Content-Type': 'application/json',
         },

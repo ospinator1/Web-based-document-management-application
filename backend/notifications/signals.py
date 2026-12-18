@@ -28,8 +28,6 @@ def notify_department_on_document_change(sender, instance, created, update_field
     
     if should_notify:
         try:
-            # ИСПРАВЛЕНИЕ 3: Прямой вызов вместо .delay() для избежания Celery Connection refused
-            # Если Celery настроен правильно, можно вернуть .delay()
             send_document_notification(instance.id)
         except Exception as e:
             print(f"Notification dispatch error: {e}")

@@ -26,11 +26,6 @@ def sv(value):
     """Значение статуса строкой (DocumentStatus.PENDING_APPROVAL -> 'PENDING')."""
     return str(getattr(value, 'value', value))
 
-
-# ============================================================================
-# ХЕЛПЕРЫ ДЛЯ ОТОБРАЖЕНИЯ
-# ============================================================================
-
 def display_name(user) -> str:
     """Возвращает читаемое имя пользователя: ФИО или username как fallback."""
     if not user:
@@ -192,7 +187,6 @@ class DocumentViewSet(viewsets.ModelViewSet):
     # ---------- CRUD ----------
 
     def perform_create(self, serializer):
-        # ✅ Очищаем заголовок от технических логинов
         title = serializer.validated_data.get('title', '')
         if title:
             serializer.validated_data['title'] = clean_title(title)
@@ -248,7 +242,6 @@ class DocumentViewSet(viewsets.ModelViewSet):
         if request.user != doc.owner:
             Notification.objects.create(
                 recipient=doc.owner,
-                # ✅ Человекочитаемые статусы
                 message=(
                     f'Статус документа «{doc.title}» изменён: '
                     f'{status_label(old_status)} → {status_label(new_status)} '
@@ -269,7 +262,6 @@ class DocumentViewSet(viewsets.ModelViewSet):
             return Response({'error': 'Только черновик можно отправить на согласование'}, status=400)
 
         approver_ids = request.data.get('approver_ids', [])
-        # ✅ Человекочитаемое имя автора
         author_name = display_name(request.user)
 
         if approver_ids:

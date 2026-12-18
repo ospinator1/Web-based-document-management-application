@@ -85,14 +85,11 @@ def generate_report_async(user_id, fmt):
     from analytics.services import ReportService
     user = User.objects.get(pk=user_id)
     if fmt == 'pdf':
-        content = ReportService.to_pdf()
+        ReportService.to_pdf()
         filename = f'report_{user.id}_{timezone.now().strftime("%Y%m%d")}.pdf'
-        content_type = 'application/pdf'
     else:
-        content = ReportService.to_excel()
+        ReportService.to_excel()
         filename = f'report_{user.id}_{timezone.now().strftime("%Y%m%d")}.xlsx'
-        content_type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    from django.core.files.base import ContentFile
     from documents.models import AuditLog
     log = AuditLog.objects.create(
         user=user,

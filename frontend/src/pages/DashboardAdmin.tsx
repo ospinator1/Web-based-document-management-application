@@ -5,10 +5,9 @@ import {
   PieChart, Pie, Cell
 } from 'recharts';
 import type { PieLabelRenderProps } from 'recharts';
-import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { ArrowLeftIcon } from '../components/icons';
-import type { DashboardStats } from '../api/analytics';
+import { analyticsApi, type DashboardStats } from '../api/analytics';
 
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
@@ -37,7 +36,7 @@ export const AdminDashboardPage: React.FC = () => {
     let cancelled = false;
     const fetchStats = async () => {
       try {
-        const res = await api.get('/analytics/dashboard/');
+        const res = await analyticsApi.getDashboard();
         if (!cancelled) {
           setStats({
             by_dept: Array.isArray(res.data?.by_dept) ? res.data.by_dept : [],
